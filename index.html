@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASAS 1 Seni Budaya Kelas VIII - SMP NU-1 Gresik</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none; /* Mencegah copy-paste soal */
+            -webkit-user-select: none;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Notifikasi / Modal Pesan Pengganti alert() -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div id="modalIcon" class="w-12 h-12 rounded-full flex items-center justify-center mb-4 mx-auto"></div>
+            <h3 id="modalTitle" class="text-xl font-bold text-center text-slate-900 mb-2">Informasi</h3>
+            <p id="modalMessage" class="text-slate-600 text-center text-sm mb-6 leading-relaxed"></p>
+            <div id="modalActions" class="flex justify-center gap-3">
+                <button id="modalConfirmBtn" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition shadow-sm">
+                    Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Utama (Tanpa Logo Sekolah) -->
+    <header class="bg-emerald-800 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 bg-emerald-700 text-emerald-100 text-xs font-bold rounded-md tracking-wider uppercase">CBT Ujian Online</span>
+                    <span class="text-emerald-200 text-xs font-medium">TA 2026/2027</span>
+                </div>
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5">SMP NU – 1 GRESIK</h1>
+                <p class="text-xs text-emerald-100">Asesmen Sumatif Akhir Semester (ASAS 1) • Seni Budaya (Seni Rupa) Kelas VIII</p>
+            </div>
+            
+            <!-- Info Siswa & Timer (Tampil saat ujian berlangsung) -->
+            <div id="examHeaderInfo" class="hidden items-center gap-3 sm:gap-5">
+                <div class="text-right hidden sm:block">
+                    <p id="headerStudentName" class="text-sm font-bold text-white leading-tight">-</p>
+                    <p id="headerStudentClass" class="text-xs text-emerald-200">-</p>
+                </div>
+                <div class="bg-emerald-950/60 border border-emerald-600/50 px-3.5 py-2 rounded-xl flex items-center gap-2">
+                    <svg class="w-5 h-5 text-amber-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <div>
+                        <span class="block text-[10px] uppercase tracking-wider text-emerald-300 font-semibold">Sisa Waktu</span>
+                        <span id="timerDisplay" class="font-mono text-base sm:text-lg font-bold text-amber-300">60:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Logout Admin -->
+            <div id="adminHeaderInfo" class="hidden">
+                <button onclick="logoutAdmin()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow">
+                    Keluar Admin
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center">
+
+        <!-- 1. HALAMAN LOGIN -->
+        <section id="loginSection" class="max-w-md w-full mx-auto bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden my-auto">
+            <!-- Tab Switcher Role -->
+            <div class="grid grid-cols-2 bg-slate-100 p-1.5 m-4 rounded-xl">
+                <button id="tabSiswa" onclick="switchRole('siswa')" class="py-2.5 text-sm font-bold rounded-lg bg-white text-emerald-700 shadow-sm transition">
+                    Login Siswa
+                </button>
+                <button id="tabAdmin" onclick="switchRole('admin')" class="py-2.5 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition">
+                    Login Admin / Guru
+                </button>
+            </div>
+
+            <!-- Form Login Siswa -->
+            <form id="formSiswa" onsubmit="handleStudentLogin(event)" class="px-6 pb-6 pt-2 space-y-4">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 space-y-1">
+                    <p class="font-bold flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        Peraturan Ujian Ketat:
+                    </p>
+                    <ul class="list-disc pl-5 space-y-0.5 text-[11px]">
+                        <li>Waktu pengerjaan <strong>60 menit</strong> (35 soal).</li>
+                        <li>Dilarang pindah tab atau membuka aplikasi lain! Jika terdeteksi, <strong>ujian otomatis tertutup</strong> dan kembali ke login.</li>
+                        <li>Maksimal kesempatan mengerjakan hanya <strong>2 kali</strong>.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lengkap Siswa</label>
+                    <input type="text" id="inputNama" required placeholder="Contoh: Rizky Pratama" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm transition">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kelas</label>
+                        <input type="text" id="inputKelas" required placeholder="Contoh: VIII-A" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nomor Absen</label>
+                        <input type="number" id="inputAbsen" required min="1" max="50" placeholder="Contoh: 15" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm transition">
+                    </div>
+                </div>
+
+                <button type="submit" id="btnStartExam" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition text-sm flex items-center justify-center gap-2 mt-2">
+                    <span>Mulai Kerjakan Ujian</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+            </form>
+
+            <!-- Form Login Admin (Hanya Password) -->
+            <form id="formAdmin" onsubmit="handleAdminLogin(event)" class="hidden px-6 pb-6 pt-2 space-y-4">
+                <div class="text-center py-2">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    </div>
+                    <h2 class="text-base font-bold text-slate-800">Akses Guru & Administrator</h2>
+                    <p class="text-xs text-slate-500">Masukkan kata sandi untuk melihat rekap nilai & buka blokir siswa</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password Admin</label>
+                    <input type="password" id="inputAdminPass" required placeholder="Masukkan password..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm transition">
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl shadow-md transition text-sm">
+                    Masuk Panel Admin
+                </button>
+            </form>
+        </section>
+
+        <!-- 2. HALAMAN UJIAN SISWA -->
+        <section id="examSection" class="hidden w-full max-w-5xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Area Soal Utama -->
+                <div class="lg:col-span-8 bg-white rounded-2xl shadow-md border border-slate-200 p-5 sm:p-7">
+                    <!-- Badge Jenis & Nomor Soal -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span id="questionNumberBadge" class="px-3 py-1 bg-emerald-600 text-white font-bold text-sm rounded-lg">Soal No. 1</span>
+                            <span id="questionTypeBadge" class="px-2.5 py-1 bg-slate-100 text-slate-700 font-semibold text-xs rounded-lg">Pilihan Ganda</span>
+                        </div>
+                        <span id="attemptBadge" class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
+                            Percobaan ke-1 dari 2
+                        </span>
+                    </div>
+
+                    <!-- Teks Bacaan / Literasi -->
+                    <div id="readingBox" class="mb-5 bg-slate-50 border-l-4 border-emerald-600 p-4 rounded-r-xl text-sm text-slate-700 leading-relaxed space-y-2">
+                        <h4 id="readingTitle" class="font-bold text-slate-900 text-sm"></h4>
+                        <div id="readingContent" class="space-y-2 text-justify"></div>
+                    </div>
+
+                    <!-- Pertanyaan -->
+                    <div class="mb-5">
+                        <p id="questionPrompt" class="font-semibold text-slate-900 text-base leading-relaxed"></p>
+                        <p id="questionInstruction" class="text-xs text-emerald-700 font-medium mt-1"></p>
+                    </div>
+
+                    <!-- Wadah Pilihan Jawaban Dinamis -->
+                    <div id="optionsContainer" class="space-y-3"></div>
+
+                    <!-- Tombol Navigasi Bawah -->
+                    <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <button id="btnPrev" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            Sebelumnya
+                        </button>
+
+                        <button id="btnNext" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition flex items-center gap-1.5 shadow-sm">
+                            Selanjutnya
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+
+                        <!-- Tombol Kirim Jawaban (Hanya Muncul di Nomor Terakhir / No. 35) -->
+                        <button id="btnSubmitExam" onclick="confirmSubmitExam()" class="hidden px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition items-center gap-2 shadow-md">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            Kirim Jawaban
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigasi Nomor Soal (Sidebar Kanan) -->
+                <div class="lg:col-span-4 bg-white rounded-2xl shadow-md border border-slate-200 p-5 sticky top-24">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-slate-800 text-sm">Navigasi Nomor Soal</h3>
+                        <span id="answeredCountBadge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">0 / 35 Terjawab</span>
+                    </div>
+                    
+                    <div id="questionGrid" class="grid grid-cols-5 sm:grid-cols-7 lg:grid-cols-5 gap-2 max-h-[340px] overflow-y-auto p-1">
+                        <!-- Tombol nomor 1-35 digenerate JS -->
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-3 text-[11px] text-slate-500">
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Sudah dijawab</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Belum dijawab</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded ring-2 ring-amber-500 bg-white inline-block"></span> Aktif</div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. HALAMAN KONFIRMASI SELESAI SISWA (Tanpa Menampilkan Kunci/Skor Benar-Salah) -->
+        <section id="studentFinishSection" class="hidden max-w-lg w-full mx-auto bg-white rounded-2xl shadow-xl border border-slate-100 p-8 text-center my-auto">
+            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Jawaban Berhasil Dikirim!</h2>
+            <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+                Terima kasih telah menyelesaikan <strong>ASAS 1 Seni Budaya (Kelas VIII)</strong>. Jawaban Anda telah tersimpan ke dalam database guru mata pelajaran.
+            </p>
+            <div class="bg-slate-50 rounded-xl p-4 mb-6 text-left text-xs space-y-2 border border-slate-200">
+                <div class="flex justify-between"><span class="text-slate-500">Nama Siswa:</span> <span id="finishName" class="font-bold text-slate-800">-</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Kelas / Absen:</span> <span id="finishClass" class="font-bold text-slate-800">-</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Status:</span> <span class="font-bold text-emerald-700">Tersimpan di Database</span></div>
+            </div>
+            <button onclick="returnToLogin()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow transition text-sm">
+                Kembali ke Halaman Login
+            </button>
+        </section>
+
+        <!-- 4. HALAMAN DASHBOARD ADMIN / GURU -->
+        <section id="adminSection" class="hidden w-full space-y-6">
+            <!-- Statistik Singkat -->
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs font-bold text-slate-400 uppercase">Total Siswa Login</p>
+                    <p id="statTotalStudents" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs font-bold text-slate-400 uppercase">Ujian Selesai</p>
+                    <p id="statCompleted" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs font-bold text-slate-400 uppercase">Terkunci (≥ 2x Percobaan)</p>
+                    <p id="statLocked" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-center">
+                    <button onclick="openAnswerKeyModal()" class="w-full py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Lihat Master Kunci Jawaban
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabel Data Siswa & Akses -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Data Peserta Ujian Kelas VIII & Kontrol Akses</h2>
+                        <p class="text-xs text-slate-500">Pantau skor otomatis (No. 1-30), periksa jawaban uraian (No. 31-35), dan buka blokir akses siswa.</p>
+                    </div>
+                    <input type="text" id="adminSearchInput" onkeyup="renderAdminTable()" placeholder="Cari nama atau kelas..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 outline-none w-full sm:w-64">
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3.5 px-4 font-bold">Nama Siswa</th>
+                                <th class="py-3.5 px-4 font-bold">Kelas / Absen</th>
+                                <th class="py-3.5 px-4 font-bold">Percobaan</th>
+                                <th class="py-3.5 px-4 font-bold">Status Terakhir</th>
+                                <th class="py-3.5 px-4 font-bold">Skor Objektif (1-30)</th>
+                                <th class="py-3.5 px-4 font-bold text-right">Aksi Admin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTableBody" class="divide-y divide-slate-100 text-sm">
+                            <tr>
+                                <td colspan="6" class="py-8 text-center text-slate-400 text-xs">Memuat data dari database...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DETAIL JAWABAN SISWA & KUNCI JAWABAN (KHUSUS ADMIN) -->
+    <div id="adminDetailModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-5 bg-slate-800 text-white flex items-center justify-between">
+                <div>
+                    <h3 id="detailModalTitle" class="font-bold text-lg">Detail Jawaban Siswa</h3>
+                    <p id="detailModalSubtitle" class="text-xs text-slate-300"></p>
+                </div>
+                <button onclick="closeAdminDetailModal()" class="p-2 hover:bg-slate-700 rounded-lg transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="detailModalContent" class="p-6 overflow-y-auto space-y-4 text-sm flex-1 bg-slate-50">
+                <!-- Konten detail digenerate lewat JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE & LOGIKA APLIKASI -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. KONFIGURASI FIREBASE & STATE GLOBAL
+        // ==========================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'smpnu1-gresik-asas1-senibudaya-kls8';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        
+        let app, auth, db;
+        let currentUser = null;
+        let allStudentsData = [];
+        let unsubscribeStudents = null;
+
+        // Fallback penyimpanan sementara jika preview dibuka tanpa config Firebase aktif
+        const memoryFallbackDB = {};
+
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                console.warn("Firebase config tidak ditemukan, menggunakan mode simulasi lokal.");
+                return;
+            }
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                });
+            } catch (err) {
+                console.error("Gagal inisialisasi Firebase:", err);
+            }
+        }
+
+        await initFirebase();
+
+        // ==========================================
+        // 2. BANK SOAL & KUNCI JAWABAN KELAS VIII (35 SOAL LENGKAP)
+        // ==========================================
+        const QUESTIONS = [
+            // 1-15: PILIHAN GANDA BIASA
+            {
+                no: 1, type: 'pg',
+                readingObj: {
+                    title: "1. Mengenal Unsur Rupa",
+                    paragraphs: [
+                        "Pada pelajaran seni rupa, siswa SMP NU 1 Gresik mengamati berbagai benda di lingkungan sekolah. Mereka menemukan daun berbentuk lonjong, batang pohon berbentuk memanjang, serta bunga yang memiliki warna beragam. Bentuk, warna, garis, dan titik merupakan bagian dari unsur seni rupa."
+                    ]
+                },
+                prompt: "Unsur seni rupa yang menunjukkan kesan panjang, pendek, lurus, dan lengkung disebut ....",
+                options: {
+                    A: "Warna",
+                    B: "Garis",
+                    C: "Tekstur",
+                    D: "Ruang"
+                },
+                answer: "B"
+            },
+            {
+                no: 2, type: 'pg',
+                readingObj: {
+                    title: "2. Unsur Ruang dalam Seni Rupa",
+                    paragraphs: [
+                        "Rizky mendapat tugas menggambar tanaman yang berada di halaman sekolah. Ia menggambar pohon besar di bagian depan dan beberapa pohon kecil di bagian belakang. Gambar tersebut terlihat memiliki jarak dan kedalaman."
+                    ]
+                },
+                prompt: "Unsur seni rupa yang ditunjukkan dalam gambar Rizky adalah ....",
+                options: {
+                    A: "Ruang",
+                    B: "Titik",
+                    C: "Warna",
+                    D: "Garis"
+                },
+                answer: "A"
+            },
+            {
+                no: 3, type: 'pg',
+                readingObj: {
+                    title: "3. Gelap Terang pada Tumbuhan",
+                    paragraphs: [
+                        "Saat menggambar buah mangga, Sinta memperhatikan arah datangnya cahaya matahari. Bagian buah yang terkena cahaya dibuat lebih terang, sedangkan bagian yang tidak terkena cahaya dibuat lebih gelap. Teknik ini membuat gambar terlihat lebih nyata."
+                    ]
+                },
+                prompt: "Fungsi unsur gelap terang dalam menggambar adalah ....",
+                options: {
+                    A: "Membuat gambar terlihat datar",
+                    B: "Menghilangkan bentuk benda",
+                    C: "Memberikan kesan volume dan kedalaman",
+                    D: "Mengubah ukuran benda"
+                },
+                answer: "C"
+            },
+            {
+                no: 4, type: 'pg',
+                readingObj: {
+                    title: "4. Tekstur pada Tumbuhan",
+                    paragraphs: [
+                        "Dalam kegiatan menggambar alam, siswa mengamati beberapa jenis tumbuhan. Daun pisang memiliki permukaan relatif halus, kulit batang pohon memiliki permukaan kasar, sedangkan permukaan buah nanas terasa berbintil."
+                    ]
+                },
+                prompt: "Unsur seni rupa yang menunjukkan sifat permukaan benda tersebut disebut ....",
+                options: {
+                    A: "Ruang",
+                    B: "Tekstur",
+                    C: "Garis",
+                    D: "Bidang"
+                },
+                answer: "B"
+            },
+            {
+                no: 5, type: 'pg',
+                readingObj: {
+                    title: "5. Membuat Komik Strip",
+                    paragraphs: [
+                        "Dina dan teman-temannya mendapat tugas membuat komik strip bertema menjaga lingkungan sekolah. Mereka membuat beberapa gambar berurutan yang menceritakan seorang siswa membuang sampah pada tempatnya. Setiap gambar dilengkapi percakapan singkat."
+                    ]
+                },
+                prompt: "Ciri utama komik strip adalah ....",
+                options: {
+                    A: "Gambar disusun berurutan untuk menyampaikan cerita",
+                    B: "Gambar hanya menggunakan satu warna",
+                    C: "Gambar tidak memiliki alur cerita",
+                    D: "Gambar hanya berupa pemandangan alam"
+                },
+                answer: "A"
+            },
+            {
+                no: 6, type: 'pg',
+                readingObj: {
+                    title: "6. Unsur dalam Komik Strip",
+                    paragraphs: [
+                        "Dalam membuat komik strip, Fajar menggambar tokoh yang sedang berbicara dengan temannya. Ia menambahkan balon kata untuk menuliskan percakapan kedua tokoh tersebut."
+                    ]
+                },
+                prompt: "Fungsi balon kata dalam komik adalah ....",
+                options: {
+                    A: "Menunjukkan ukuran gambar",
+                    B: "Menampilkan percakapan tokoh",
+                    C: "Memberikan warna pada gambar",
+                    D: "Menghapus latar cerita"
+                },
+                answer: "B"
+            },
+            {
+                no: 7, type: 'pg',
+                readingObj: {
+                    title: "7. Teknik Ecoprint",
+                    paragraphs: [
+                        "Siswa SMP NU 1 Gresik melaksanakan kegiatan seni budaya dengan memanfaatkan daun dan bunga di lingkungan sekolah. Mereka menyusun daun di atas kain, kemudian melakukan proses pemukulan atau pengukusan agar bentuk dan warna alami tumbuhan berpindah ke kain."
+                    ]
+                },
+                prompt: "Teknik menghias kain menggunakan bahan alami tumbuhan tersebut disebut ....",
+                options: {
+                    A: "Kolase",
+                    B: "Mozaik",
+                    C: "Ecoprint",
+                    D: "Montase"
+                },
+                answer: "C"
+            },
+            {
+                no: 8, type: 'pg',
+                readingObj: {
+                    title: "8. Bahan dan Manfaat Ecoprint",
+                    paragraphs: [
+                        "Dalam kegiatan ecoprint, siswa menggunakan daun jati, daun jarak, dan bunga sepatu. Bahan-bahan tersebut dipilih karena dapat menghasilkan bentuk dan warna alami pada kain."
+                    ]
+                },
+                prompt: "Keunggulan teknik ecoprint adalah ....",
+                options: {
+                    A: "Menggunakan bahan alami dari tumbuhan",
+                    B: "Harus menggunakan cat minyak",
+                    C: "Hanya dapat dibuat menggunakan plastik",
+                    D: "Tidak membutuhkan bahan alam"
+                },
+                answer: "A"
+            },
+            {
+                no: 9, type: 'pg',
+                readingObj: {
+                    title: "9. Membuat Modeling Bertema Tumbuhan",
+                    paragraphs: [
+                        "Pada kegiatan praktik seni rupa, siswa membuat karya modeling berbentuk bunga, buah, dan tanaman menggunakan plastisin. Mereka membentuk bahan tersebut dengan cara menekan, memijit, menambah, dan mengurangi bagian tertentu hingga menyerupai tumbuhan."
+                    ]
+                },
+                prompt: "Tujuan kegiatan modeling adalah ....",
+                options: {
+                    A: "Membuat karya seni berbentuk tiga dimensi",
+                    B: "Membuat gambar tanpa bentuk",
+                    C: "Menghasilkan karya berupa tulisan",
+                    D: "Membuat pola menggunakan garis saja"
+                },
+                answer: "A"
+            },
+            {
+                no: 10, type: 'pg',
+                readingObj: {
+                    title: "10. Kreativitas Membuat Modeling",
+                    paragraphs: [
+                        "Kelompok siswa kelas VIII membuat modeling berbentuk tanaman bunga menggunakan tanah liat. Mereka membuat batang, daun, dan bunga secara terpisah, kemudian menyatukannya menjadi sebuah karya tiga dimensi. Mereka juga memperhatikan bentuk, ukuran, dan keseimbangan setiap bagian."
+                    ]
+                },
+                prompt: "Hal terpenting yang harus diperhatikan dalam membuat karya modeling adalah ....",
+                options: {
+                    A: "Menggunakan bahan sebanyak-banyaknya",
+                    B: "Membuat bentuk tanpa perencanaan",
+                    C: "Memperhatikan bentuk, proporsi, dan susunan bagian",
+                    D: "Menghindari penggunaan tekstur"
+                },
+                answer: "C"
+            },
+            {
+                no: 11, type: 'pg',
+                readingObj: {
+                    title: "11. Mengenal Unsur Rupa",
+                    paragraphs: [
+                        "Pada kegiatan seni rupa di SMP NU 1 Gresik, siswa mengamati berbagai tumbuhan di halaman sekolah. Mereka menggambar daun, bunga, dan batang pohon dengan memperhatikan bentuk, garis, warna, dan teksturnya. Unsur-unsur tersebut digunakan agar gambar terlihat menarik dan sesuai dengan objek aslinya."
+                    ]
+                },
+                prompt: "Unsur seni rupa yang menunjukkan sifat permukaan benda, seperti halus, kasar, dan bergelombang disebut ....",
+                options: {
+                    A: "Garis",
+                    B: "Warna",
+                    C: "Tekstur",
+                    D: "Ruang"
+                },
+                answer: "C"
+            },
+            {
+                no: 12, type: 'pg',
+                readingObj: {
+                    title: "12. Ruang dan Gelap Terang",
+                    paragraphs: [
+                        "Aisyah menggambar sebuah pohon mangga di halaman sekolah. Ia menggambar pohon besar di bagian depan dan pohon kecil di bagian belakang. Ia juga memberikan warna gelap pada bagian batang yang tidak terkena cahaya dan warna terang pada bagian yang terkena sinar matahari."
+                    ]
+                },
+                prompt: "Tujuan penggunaan ruang dan gelap terang pada gambar tersebut adalah ....",
+                options: {
+                    A: "Membuat gambar terlihat datar",
+                    B: "Memberikan kesan kedalaman dan volume",
+                    C: "Menghilangkan bentuk tumbuhan",
+                    D: "Membuat gambar menjadi tidak beraturan"
+                },
+                answer: "B"
+            },
+            {
+                no: 13, type: 'pg',
+                readingObj: {
+                    title: "13. Membuat Komik Strip",
+                    paragraphs: [
+                        "Dalam pembelajaran seni rupa, siswa kelas VIII membuat komik strip bertema menjaga lingkungan sekolah. Mereka menggambar beberapa adegan secara berurutan tentang siswa yang merawat tanaman dan membuang sampah pada tempatnya. Setiap gambar dilengkapi percakapan singkat."
+                    ]
+                },
+                prompt: "Hal utama yang harus diperhatikan dalam membuat komik strip adalah ....",
+                options: {
+                    A: "Urutan gambar dan alur cerita",
+                    B: "Banyaknya warna yang digunakan",
+                    C: "Ukuran kertas yang besar",
+                    D: "Banyaknya hiasan pada gambar"
+                },
+                answer: "A"
+            },
+            {
+                no: 14, type: 'pg',
+                readingObj: {
+                    title: "14. Teknik Ecoprint",
+                    paragraphs: [
+                        "Siswa SMP NU 1 Gresik melakukan praktik ecoprint dengan memanfaatkan daun jati, daun jarak, dan bunga. Daun dan bunga disusun di atas kain, kemudian diproses dengan cara dipukul atau dikukus sehingga menghasilkan motif alami pada kain."
+                    ]
+                },
+                prompt: "Teknik ecoprint merupakan teknik menghias kain dengan memanfaatkan ....",
+                options: {
+                    A: "Cat minyak dan kuas",
+                    B: "Daun dan bunga alami",
+                    C: "Plastik dan kertas",
+                    D: "Pasir dan semen"
+                },
+                answer: "B"
+            },
+            {
+                no: 15, type: 'pg',
+                readingObj: {
+                    title: "15. Membuat Modeling Tema Tumbuhan",
+                    paragraphs: [
+                        "Kelompok siswa kelas VIII membuat karya seni berbentuk bunga menggunakan plastisin. Mereka membentuk bagian batang, daun, dan bunga dengan cara menekan, memijit, serta menyusun bahan hingga menjadi bentuk tumbuhan yang menyerupai aslinya."
+                    ]
+                },
+                prompt: "Karya modeling tersebut termasuk karya seni rupa ....",
+                options: {
+                    A: "Dua dimensi",
+                    B: "Tiga dimensi",
+                    C: "Seni grafis",
+                    D: "Seni lukis"
+                },
+                answer: "B"
+            },
+
+            // 16-20: PILIHAN GANDA KOMPLEKS (PILIH 3 JAWABAN BENAR)
+            {
+                no: 16, type: 'pgk',
+                readingObj: {
+                    title: "16. Mengenal Unsur Rupa pada Tumbuhan",
+                    paragraphs: [
+                        "Siswa kelas VIII SMP NU 1 Gresik melakukan pengamatan tumbuhan di halaman sekolah. Mereka menggambar bunga, daun, dan batang pohon dengan memperhatikan unsur-unsur seni rupa. Dalam kegiatan tersebut, siswa belajar mengenali garis, bentuk, warna, tekstur, dan ruang agar hasil gambar terlihat menarik."
+                    ]
+                },
+                prompt: "Berdasarkan bacaan tersebut, pernyataan yang benar tentang unsur seni rupa adalah ....",
+                options: {
+                    A: "Garis dapat berbentuk lurus, lengkung, panjang, dan pendek.",
+                    B: "Tekstur menunjukkan sifat permukaan benda, seperti halus dan kasar.",
+                    C: "Warna merupakan unsur yang tidak diperlukan dalam seni rupa.",
+                    D: "Bentuk merupakan salah satu unsur penting dalam menggambar tumbuhan.",
+                    E: "Unsur seni rupa hanya terdiri atas tulisan dan angka."
+                },
+                answer: ["A", "B", "D"]
+            },
+            {
+                no: 17, type: 'pgk',
+                readingObj: {
+                    title: "17. Ruang, Gelap Terang, dan Tekstur Tumbuhan",
+                    paragraphs: [
+                        "Saat menggambar pohon mangga, siswa memperhatikan bagian batang yang terkena cahaya matahari dan bagian yang tertutup bayangan. Mereka juga mengamati permukaan daun yang halus serta kulit batang yang kasar. Pohon yang berada di belakang digambar lebih kecil agar terlihat memiliki kedalaman."
+                    ]
+                },
+                prompt: "Berdasarkan kegiatan tersebut, pernyataan yang benar adalah ....",
+                options: {
+                    A: "Gelap terang memberikan kesan volume pada gambar.",
+                    B: "Tekstur dapat menunjukkan permukaan benda yang halus atau kasar.",
+                    C: "Ruang dapat memberikan kesan jarak dan kedalaman.",
+                    D: "Semua bagian gambar harus memiliki warna dan tingkat kecerahan yang sama.",
+                    E: "Bayangan tidak memiliki hubungan dengan datangnya cahaya."
+                },
+                answer: ["A", "B", "C"]
+            },
+            {
+                no: 18, type: 'pgk',
+                readingObj: {
+                    title: "18. Membuat Komik Strip",
+                    paragraphs: [
+                        "Dalam pembelajaran seni rupa, siswa membuat komik strip bertema menjaga lingkungan sekolah. Cerita menggambarkan seorang siswa yang menyiram tanaman, membersihkan halaman, dan mengajak teman-temannya menjaga kebersihan. Komik dibuat dengan beberapa panel dan dilengkapi balon percakapan."
+                    ]
+                },
+                prompt: "Pernyataan yang benar tentang pembuatan komik strip adalah ....",
+                options: {
+                    A: "Komik strip terdiri atas rangkaian gambar yang memiliki alur cerita.",
+                    B: "Panel berfungsi sebagai tempat gambar adegan cerita.",
+                    C: "Balon kata digunakan untuk menampilkan percakapan tokoh.",
+                    D: "Komik strip tidak membutuhkan tokoh dan cerita.",
+                    E: "Semua gambar komik harus dibuat tanpa urutan."
+                },
+                answer: ["A", "B", "C"]
+            },
+            {
+                no: 19, type: 'pgk',
+                readingObj: {
+                    title: "19. Teknik Ecoprint",
+                    paragraphs: [
+                        "Siswa SMP NU 1 Gresik melaksanakan praktik ecoprint dengan memanfaatkan daun jati, daun jarak, dan bunga. Daun dan bunga disusun di atas kain, kemudian diproses menggunakan teknik pemukulan atau pengukusan sehingga menghasilkan motif alami."
+                    ]
+                },
+                prompt: "Pernyataan yang benar tentang teknik ecoprint adalah ....",
+                options: {
+                    A: "Ecoprint memanfaatkan daun dan bunga sebagai bahan alami.",
+                    B: "Teknik pounding dilakukan dengan cara memukul daun di atas kain.",
+                    C: "Teknik steaming dilakukan dengan cara mengukus kain bersama susunan daun.",
+                    D: "Ecoprint hanya dapat dibuat menggunakan cat minyak.",
+                    E: "Ecoprint tidak membutuhkan bahan dari tumbuhan."
+                },
+                answer: ["A", "B", "C"]
+            },
+            {
+                no: 20, type: 'pgk',
+                readingObj: {
+                    title: "20. Membuat Modeling Tema Tumbuhan",
+                    paragraphs: [
+                        "Pada kegiatan praktik seni rupa, siswa kelas VIII membuat modeling berbentuk bunga, daun, dan buah menggunakan plastisin atau tanah liat. Bahan tersebut dibentuk dengan cara menekan, memijit, menambah, dan mengurangi bagian tertentu hingga menghasilkan karya tiga dimensi."
+                    ]
+                },
+                prompt: "Pernyataan yang benar tentang kegiatan modeling adalah ....",
+                options: {
+                    A: "Modeling merupakan kegiatan membentuk bahan menjadi karya seni.",
+                    B: "Plastisin dan tanah liat dapat digunakan untuk membuat modeling.",
+                    C: "Karya modeling termasuk karya seni rupa tiga dimensi.",
+                    D: "Modeling hanya dapat dibuat dengan menggambar menggunakan pensil.",
+                    E: "Modeling tidak membutuhkan kreativitas dan keterampilan."
+                },
+                answer: ["A", "B", "C"]
+            },
+
+            // 21-25: BENAR ATAU SALAH
+            {
+                no: 21, type: 'bs',
+                readingObj: {
+                    title: "21. Mengenal Unsur Rupa",
+                    paragraphs: [
+                        "Siswa kelas VIII SMP NU 1 Gresik mengamati berbagai tumbuhan di halaman sekolah. Mereka menggambar daun, bunga, dan batang pohon dengan memperhatikan garis, bentuk, warna, serta tekstur. Unsur-unsur tersebut merupakan bagian penting dalam membuat karya seni rupa."
+                    ]
+                },
+                prompt: "Pernyataan: Tekstur digunakan untuk menunjukkan sifat permukaan suatu benda.",
+                options: { Benar: "Benar", Salah: "Salah" },
+                answer: "Benar"
+            },
+            {
+                no: 22, type: 'bs',
+                readingObj: {
+                    title: "22. Ruang dan Gelap Terang pada Tumbuhan",
+                    paragraphs: [
+                        "Saat menggambar pohon mangga, siswa memberikan warna terang pada bagian yang terkena sinar matahari dan warna gelap pada bagian yang tidak terkena cahaya. Pohon yang berada di depan digambar lebih besar daripada pohon di belakang agar terlihat memiliki kedalaman."
+                    ]
+                },
+                prompt: "Pernyataan: Gelap terang dapat memberikan kesan volume pada gambar.",
+                options: { Benar: "Benar", Salah: "Salah" },
+                answer: "Benar"
+            },
+            {
+                no: 23, type: 'bs',
+                readingObj: {
+                    title: "23. Membuat Komik Strip",
+                    paragraphs: [
+                        "Dalam pembelajaran seni rupa, siswa membuat komik strip bertema menjaga lingkungan sekolah. Komik dibuat dengan beberapa gambar berurutan yang menceritakan kegiatan siswa merawat tanaman. Setiap adegan dapat dilengkapi balon kata untuk menunjukkan percakapan tokoh."
+                    ]
+                },
+                prompt: "Pernyataan: Komik strip terdiri atas Satu gambar yang memiliki alur cerita.",
+                options: { Benar: "Benar", Salah: "Salah" },
+                answer: "Salah"
+            },
+            {
+                no: 24, type: 'bs',
+                readingObj: {
+                    title: "24. Teknik Ecoprint",
+                    paragraphs: [
+                        "Siswa SMP NU 1 Gresik melakukan praktik ecoprint dengan memanfaatkan daun jati, daun jarak, dan bunga. Bahan tumbuhan tersebut disusun di atas kain, kemudian diproses dengan teknik pemukulan atau pengukusan sehingga menghasilkan motif alami."
+                    ]
+                },
+                prompt: "Pernyataan: Ecoprint memanfaatkan daun dan bunga sebagai bahan pembuat motif.",
+                options: { Benar: "Benar", Salah: "Salah" },
+                answer: "Benar"
+            },
+            {
+                no: 25, type: 'bs',
+                readingObj: {
+                    title: "25. Membuat Modeling Tema Tumbuhan",
+                    paragraphs: [
+                        "Pada kegiatan praktik seni rupa, siswa membuat modeling berbentuk bunga menggunakan plastisin dan tanah liat. Mereka membentuk batang, daun, dan bunga dengan cara menekan, memijit, serta menyusun bahan hingga menghasilkan karya tiga dimensi."
+                    ]
+                },
+                prompt: "Pernyataan: Modeling merupakan kegiatan membuat karya seni rupa tiga dimensi.",
+                options: { Benar: "Benar", Salah: "Salah" },
+                answer: "Benar"
+            },
+
+            // 26-30: MENJODOHKAN
+            {
+                no: 26, type: 'match',
+                readingObj: {
+                    title: "Soal Menjodohkan (Nomor 26 – 30)",
+                    paragraphs: [
+                        "Selain menggambar, siswa juga membuat komik strip bertema menjaga tanaman di lingkungan sekolah. Mereka memanfaatkan daun dan bunga untuk membuat karya ecoprint pada kain. Pada kegiatan praktik lainnya, siswa membuat modeling berbentuk bunga dan daun menggunakan plastisin atau tanah liat. Kegiatan tersebut melatih kreativitas, keterampilan, dan kepedulian terhadap lingkungan.",
+                        "Petunjuk: Jodohkan pernyataan berikut dengan pilihan jawaban (A–F) yang paling tepat!"
+                    ]
+                },
+                prompt: "Pernyataan: Unsur seni rupa yang menunjukkan permukaan benda, seperti halus dan kasar.",
+                options: {
+                    A: "Komik strip",
+                    B: "Modeling",
+                    C: "Ecoprint",
+                    D: "Tekstur",
+                    E: "Gelap terang",
+                    F: "Kolase"
+                },
+                answer: "D"
+            },
+            {
+                no: 27, type: 'match',
+                readingObj: {
+                    title: "Soal Menjodohkan (Nomor 26 – 30)",
+                    paragraphs: [
+                        "Selain menggambar, siswa juga membuat komik strip bertema menjaga tanaman di lingkungan sekolah. Mereka memanfaatkan daun dan bunga untuk membuat karya ecoprint pada kain. Pada kegiatan praktik lainnya, siswa membuat modeling berbentuk bunga dan daun menggunakan plastisin atau tanah liat. Kegiatan tersebut melatih kreativitas, keterampilan, dan kepedulian terhadap lingkungan.",
+                        "Petunjuk: Jodohkan pernyataan berikut dengan pilihan jawaban (A–F) yang paling tepat!"
+                    ]
+                },
+                prompt: "Pernyataan: Perbedaan bagian terang dan gelap pada gambar tumbuhan agar terlihat bervolume.",
+                options: {
+                    A: "Komik strip",
+                    B: "Modeling",
+                    C: "Ecoprint",
+                    D: "Tekstur",
+                    E: "Gelap terang",
+                    F: "Kolase"
+                },
+                answer: "E"
+            },
+            {
+                no: 28, type: 'match',
+                readingObj: {
+                    title: "Soal Menjodohkan (Nomor 26 – 30)",
+                    paragraphs: [
+                        "Selain menggambar, siswa juga membuat komik strip bertema menjaga tanaman di lingkungan sekolah. Mereka memanfaatkan daun dan bunga untuk membuat karya ecoprint pada kain. Pada kegiatan praktik lainnya, siswa membuat modeling berbentuk bunga dan daun menggunakan plastisin atau tanah liat. Kegiatan tersebut melatih kreativitas, keterampilan, dan kepedulian terhadap lingkungan.",
+                        "Petunjuk: Jodohkan pernyataan berikut dengan pilihan jawaban (A–F) yang paling tepat!"
+                    ]
+                },
+                prompt: "Pernyataan: Cerita bergambar yang disusun dalam beberapa panel secara berurutan.",
+                options: {
+                    A: "Komik strip",
+                    B: "Modeling",
+                    C: "Ecoprint",
+                    D: "Tekstur",
+                    E: "Gelap terang",
+                    F: "Kolase"
+                },
+                answer: "A"
+            },
+            {
+                no: 29, type: 'match',
+                readingObj: {
+                    title: "Soal Menjodohkan (Nomor 26 – 30)",
+                    paragraphs: [
+                        "Selain menggambar, siswa juga membuat komik strip bertema menjaga tanaman di lingkungan sekolah. Mereka memanfaatkan daun dan bunga untuk membuat karya ecoprint pada kain. Pada kegiatan praktik lainnya, siswa membuat modeling berbentuk bunga dan daun menggunakan plastisin atau tanah liat. Kegiatan tersebut melatih kreativitas, keterampilan, dan kepedulian terhadap lingkungan.",
+                        "Petunjuk: Jodohkan pernyataan berikut dengan pilihan jawaban (A–F) yang paling tepat!"
+                    ]
+                },
+                prompt: "Pernyataan: Teknik menghias kain dengan memanfaatkan daun dan bunga alami.",
+                options: {
+                    A: "Komik strip",
+                    B: "Modeling",
+                    C: "Ecoprint",
+                    D: "Tekstur",
+                    E: "Gelap terang",
+                    F: "Kolase"
+                },
+                answer: "C"
+            },
+            {
+                no: 30, type: 'match',
+                readingObj: {
+                    title: "Soal Menjodohkan (Nomor 26 – 30)",
+                    paragraphs: [
+                        "Selain menggambar, siswa juga membuat komik strip bertema menjaga tanaman di lingkungan sekolah. Mereka memanfaatkan daun dan bunga untuk membuat karya ecoprint pada kain. Pada kegiatan praktik lainnya, siswa membuat modeling berbentuk bunga dan daun menggunakan plastisin atau tanah liat. Kegiatan tersebut melatih kreativitas, keterampilan, dan kepedulian terhadap lingkungan.",
+                        "Petunjuk: Jodohkan pernyataan berikut dengan pilihan jawaban (A–F) yang paling tepat!"
+                    ]
+                },
+                prompt: "Pernyataan: Kegiatan membentuk plastisin atau tanah liat menjadi karya bunga dan daun tiga dimensi.",
+                options: {
+                    A: "Komik strip",
+                    B: "Modeling",
+                    C: "Ecoprint",
+                    D: "Tekstur",
+                    E: "Gelap terang",
+                    F: "Kolase"
+                },
+                answer: "B"
+            },
+
+            // 31-35: URAIAN SINGKAT
+            {
+                no: 31, type: 'essay',
+                readingObj: {
+                    title: "31. Mengenal Unsur Rupa",
+                    paragraphs: [
+                        "Siswa kelas VIII SMP NU 1 Gresik mengamati berbagai tumbuhan di halaman sekolah. Mereka menemukan daun berbentuk lonjong, batang pohon yang memiliki garis, bunga dengan warna beragam, serta permukaan batang yang kasar."
+                    ]
+                },
+                prompt: "Pertanyaan: Sebutkan tiga unsur seni rupa yang dapat ditemukan pada tumbuhan!",
+                answerKeyText: "Garis, bentuk, warna, dan tekstur. (Cukup menyebutkan tiga.)"
+            },
+            {
+                no: 32, type: 'essay',
+                readingObj: {
+                    title: "32. Ruang, Gelap Terang, dan Tekstur",
+                    paragraphs: [
+                        "Saat menggambar pohon mangga, siswa memperhatikan bagian yang terkena sinar matahari dan bagian yang tertutup bayangan. Mereka juga menggambar kulit batang yang kasar dan daun yang halus agar terlihat lebih nyata."
+                    ]
+                },
+                prompt: "Pertanyaan: Apa fungsi gelap terang dan tekstur dalam menggambar tumbuhan?",
+                answerKeyText: "Gelap terang memberikan kesan volume, sedangkan tekstur menunjukkan sifat permukaan benda, seperti halus dan kasar."
+            },
+            {
+                no: 33, type: 'essay',
+                readingObj: {
+                    title: "33. Membuat Komik Strip",
+                    paragraphs: [
+                        "Dalam pembelajaran seni rupa, siswa membuat komik strip bertema menjaga lingkungan sekolah. Komik tersebut terdiri atas beberapa gambar berurutan yang menceritakan kegiatan siswa merawat tanaman dan menjaga kebersihan."
+                    ]
+                },
+                prompt: "Pertanyaan: Apa yang dimaksud dengan komik strip?",
+                answerKeyText: "Komik strip adalah cerita bergambar yang disusun dalam beberapa panel secara berurutan."
+            },
+            {
+                no: 34, type: 'essay',
+                readingObj: {
+                    title: "34. Teknik Ecoprint",
+                    paragraphs: [
+                        "Siswa SMP NU 1 Gresik memanfaatkan daun jati, daun jarak, dan bunga untuk membuat motif pada kain. Daun dan bunga disusun di atas kain, kemudian dipukul atau dikukus sehingga menghasilkan bentuk dan warna alami."
+                    ]
+                },
+                prompt: "Pertanyaan: Apa yang dimaksud teknik ecoprint dan sebutkan dua bahan yang digunakan!",
+                answerKeyText: "Ecoprint adalah teknik menghias kain menggunakan motif dan warna alami tumbuhan. Bahannya daun dan bunga."
+            },
+            {
+                no: 35, type: 'essay',
+                readingObj: {
+                    title: "35. Membuat Modeling Tema Tumbuhan",
+                    paragraphs: [
+                        "Siswa kelas VIII membuat karya seni berbentuk bunga dan daun menggunakan plastisin atau tanah liat. Bahan tersebut dibentuk dengan cara menekan, memijit, dan menyusun hingga menghasilkan karya tiga dimensi."
+                    ]
+                },
+                prompt: "Pertanyaan: Apa yang dimaksud dengan modeling dan sebutkan dua bahan yang dapat digunakan!",
+                answerKeyText: "Modeling adalah kegiatan membentuk bahan menjadi karya seni tiga dimensi. Bahannya plastisin dan tanah liat."
+            }
+        ];
+
+        // ==========================================
+        // 3. STATE SESI UJIAN SISWA
+        // ==========================================
+        let isExamActive = false;
+        let currentStudentDocId = null;
+        let currentStudentProfile = null;
+        let currentQuestionIndex = 0;
+        let studentAnswers = {};
+        let timeLeftSeconds = 60 * 60; // 60 menit
+        let timerInterval = null;
+
+        // ==========================================
+        // 4. UTILITAS MODAL PENGGANTI ALERT()
+        // ==========================================
+        window.showModal = function(title, message, type = 'info', onConfirm = null, showCancel = false) {
+            const modal = document.getElementById('customModal');
+            const iconBox = document.getElementById('modalIcon');
+            const titleEl = document.getElementById('modalTitle');
+            const msgEl = document.getElementById('modalMessage');
+            const actionsEl = document.getElementById('modalActions');
+
+            titleEl.textContent = title;
+            msgEl.innerHTML = message;
+
+            if (type === 'danger') {
+                iconBox.className = "w-12 h-12 rounded-full flex items-center justify-center mb-4 mx-auto bg-rose-100 text-rose-600";
+                iconBox.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+            } else if (type === 'success') {
+                iconBox.className = "w-12 h-12 rounded-full flex items-center justify-center mb-4 mx-auto bg-emerald-100 text-emerald-600";
+                iconBox.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+            } else {
+                iconBox.className = "w-12 h-12 rounded-full flex items-center justify-center mb-4 mx-auto bg-amber-100 text-amber-600";
+                iconBox.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            }
+
+            actionsEl.innerHTML = '';
+            if (showCancel) {
+                const cancelBtn = document.createElement('button');
+                cancelBtn.className = "w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition";
+                cancelBtn.textContent = "Batal";
+                cancelBtn.onclick = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+                actionsEl.appendChild(cancelBtn);
+            }
+
+            const confirmBtn = document.createElement('button');
+            confirmBtn.className = `w-full py-2.5 px-4 ${type === 'danger' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white font-semibold rounded-xl transition shadow-sm`;
+            confirmBtn.textContent = showCancel ? "Ya, Lanjutkan" : "Mengerti";
+            confirmBtn.onclick = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                if (onConfirm) onConfirm();
+            };
+            actionsEl.appendChild(confirmBtn);
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        // ==========================================
+        // 5. SWITCH ROLE LOGIN (SISWA / ADMIN)
+        // ==========================================
+        window.switchRole = function(role) {
+            const tabSiswa = document.getElementById('tabSiswa');
+            const tabAdmin = document.getElementById('tabAdmin');
+            const formSiswa = document.getElementById('formSiswa');
+            const formAdmin = document.getElementById('formAdmin');
+
+            if (role === 'siswa') {
+                tabSiswa.className = "py-2.5 text-sm font-bold rounded-lg bg-white text-emerald-700 shadow-sm transition";
+                tabAdmin.className = "py-2.5 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition";
+                formSiswa.classList.remove('hidden');
+                formAdmin.classList.add('hidden');
+            } else {
+                tabAdmin.className = "py-2.5 text-sm font-bold rounded-lg bg-white text-slate-900 shadow-sm transition";
+                tabSiswa.className = "py-2.5 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition";
+                formAdmin.classList.remove('hidden');
+                formSiswa.classList.add('hidden');
+            }
+        };
+
+        // ==========================================
+        // 6. HELPER DATABASE (FIRESTORE + FALLBACK)
+        // ==========================================
+        function normalizeStudentKey(nama, kelas, absen) {
+            const cleanNama = nama.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+            const cleanKelas = kelas.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+            const cleanAbsen = String(absen).trim();
+            return `${cleanKelas}_${cleanAbsen}_${cleanNama}`;
+        }
+
+        async function getStudentRecord(docId) {
+            if (db && currentUser) {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'ujian_students_kls8', docId);
+                const snap = await getDoc(ref);
+                return snap.exists() ? snap.data() : null;
+            }
+            return memoryFallbackDB[docId] || null;
+        }
+
+        async function saveStudentRecord(docId, data) {
+            if (db && currentUser) {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'ujian_students_kls8', docId);
+                await setDoc(ref, data, { merge: true });
+            } else {
+                memoryFallbackDB[docId] = { ...(memoryFallbackDB[docId] || {}), ...data };
+            }
+        }
+
+        // ==========================================
+        // 7. LOGIN SISWA & VALIDASI BATAS 2X PENGERJAAN
+        // ==========================================
+        window.handleStudentLogin = async function(e) {
+            e.preventDefault();
+            const nama = document.getElementById('inputNama').value.trim();
+            const kelas = document.getElementById('inputKelas').value.trim();
+            const absen = document.getElementById('inputAbsen').value.trim();
+
+            if (!nama || !kelas || !absen) return;
+
+            const btn = document.getElementById('btnStartExam');
+            btn.disabled = true;
+            btn.innerHTML = `<span>Memeriksa Akses Database...</span>`;
+
+            try {
+                const docId = normalizeStudentKey(nama, kelas, absen);
+                let record = await getStudentRecord(docId);
+
+                const currentAttempts = record ? (record.attempts || 0) : 0;
+
+                // Cek batas maksimal 2 kali pengerjaan
+                if (currentAttempts >= 2) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<span>Mulai Kerjakan Ujian</span>`;
+                    showModal(
+                        "Akses Ujian Terkunci!",
+                        `Maaf <strong>${nama}</strong> (${kelas} / Absen ${absen}), Anda telah mencapai batas maksimal <strong>2 kali</strong> kesempatan mengerjakan ujian.<br><br>Silakan hubungi <strong>Guru atau Admin</strong> untuk membukakan kembali akses ujian Anda.`,
+                        "danger"
+                    );
+                    return;
+                }
+
+                // Tambahkan hitungan percobaan saat mulai masuk ujian
+                const newAttemptCount = currentAttempts + 1;
+                const studentData = {
+                    id: docId,
+                    nama: nama,
+                    kelas: kelas,
+                    absen: absen,
+                    attempts: newAttemptCount,
+                    status: 'Sedang Mengerjakan',
+                    lastLogin: new Date().toISOString(),
+                    answers: record?.answers || {},
+                    objectiveScore: record?.objectiveScore || 0
+                };
+
+                await saveStudentRecord(docId, studentData);
+
+                // Set state aktif
+                currentStudentDocId = docId;
+                currentStudentProfile = studentData;
+                studentAnswers = {};
+                currentQuestionIndex = 0;
+                timeLeftSeconds = 60 * 60;
+                isExamActive = true;
+
+                // Coba aktifkan fullscreen jika didukung browser
+                try {
+                    if (document.documentElement.requestFullscreen) {
+                        await document.documentElement.requestFullscreen();
+                    }
+                } catch (_) {}
+
+                startExamUI(newAttemptCount);
+            } catch (err) {
+                console.error(err);
+                showModal("Kesalahan Sistem", "Gagal terhubung ke database. Silakan coba lagi.", "danger");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>Mulai Kerjakan Ujian</span>`;
+            }
+        };
+
+        function startExamUI(attemptNum) {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('studentFinishSection').classList.add('hidden');
+            document.getElementById('examSection').classList.remove('hidden');
+
+            const headerInfo = document.getElementById('examHeaderInfo');
+            headerInfo.classList.remove('hidden');
+            headerInfo.classList.add('flex');
+
+            document.getElementById('headerStudentName').textContent = currentStudentProfile.nama;
+            document.getElementById('headerStudentClass').textContent = `Kelas ${currentStudentProfile.kelas} • Absen ${currentStudentProfile.absen}`;
+            document.getElementById('attemptBadge').textContent = `Percobaan ke-${attemptNum} dari 2`;
+
+            renderQuestionGrid();
+            renderQuestion(0);
+            startCountdownTimer();
+        }
+
+        // ==========================================
+        // 8. KEAMANAN ANTI-CURANG (BLUR / VISIBILITY CHANGE)
+        // ==========================================
+        async function triggerSecurityViolation(reasonText) {
+            if (!isExamActive) return;
+            isExamActive = false;
+            clearInterval(timerInterval);
+
+            if (document.fullscreenElement) {
+                try { await document.exitFullscreen(); } catch (_) {}
+            }
+
+            if (currentStudentDocId) {
+                const scoreObj = calculateObjectiveScore();
+                await saveStudentRecord(currentStudentDocId, {
+                    status: `Terputus Otomatis (${reasonText})`,
+                    answers: studentAnswers,
+                    objectiveScore: scoreObj.score,
+                    correctCount: scoreObj.correct,
+                    finishedAt: new Date().toISOString()
+                });
+            }
+
+            document.getElementById('examSection').classList.add('hidden');
+            document.getElementById('examHeaderInfo').classList.add('hidden');
+            document.getElementById('examHeaderInfo').classList.remove('flex');
+            document.getElementById('loginSection').classList.remove('hidden');
+
+            const sisaKesempatan = Math.max(0, 2 - (currentStudentProfile?.attempts || 1));
+            showModal(
+                "Ujian Ditutup Otomatis!",
+                `Sistem mendeteksi Anda meninggalkan halaman ujian / membuka aplikasi lain.<br><br>Sesi ujian langsung dihentikan dan Anda dikembalikan ke halaman login. Sisa kesempatan Anda: <strong>${sisaKesempatan} kali</strong>.`,
+                "danger"
+            );
+
+            currentStudentDocId = null;
+            currentStudentProfile = null;
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden && isExamActive) {
+                triggerSecurityViolation("Berpindah Tab / Aplikasi Lain");
+            }
+        });
+
+        window.addEventListener("blur", () => {
+            if (isExamActive) {
+                triggerSecurityViolation("Keluar Fokus Jendela Ujian");
+            }
+        });
+
+        document.addEventListener("contextmenu", (e) => {
+            if (isExamActive) e.preventDefault();
+        });
+
+        // ==========================================
+        // 9. TIMER MUNDUR 60 MENIT
+        // ==========================================
+        function startCountdownTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+
+            timerInterval = setInterval(async () => {
+                if (!isExamActive) {
+                    clearInterval(timerInterval);
+                    return;
+                }
+
+                timeLeftSeconds--;
+                updateTimerDisplay();
+
+                if (timeLeftSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    await submitExamFinal(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeftSeconds / 60);
+            const secs = timeLeftSeconds % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const display = document.getElementById('timerDisplay');
+            display.textContent = formatted;
+
+            if (timeLeftSeconds <= 300) {
+                display.classList.remove('text-amber-300');
+                display.classList.add('text-rose-400');
+            } else {
+                display.classList.add('text-amber-300');
+                display.classList.remove('text-rose-400');
+            }
+        }
+
+        // ==========================================
+        // 10. RENDER SOAL & NAVIGASI
+        // ==========================================
+        function isQuestionAnswered(no) {
+            const ans = studentAnswers[no];
+            if (!ans) return false;
+            if (Array.isArray(ans)) return ans.length > 0;
+            if (typeof ans === 'string') return ans.trim().length > 0;
+            return false;
+        }
+
+        function updateAnsweredCounter() {
+            let count = 0;
+            QUESTIONS.forEach(q => {
+                if (isQuestionAnswered(q.no)) count++;
+            });
+            document.getElementById('answeredCountBadge').textContent = `${count} / 35 Terjawab`;
+        }
+
+        function renderQuestionGrid() {
+            const grid = document.getElementById('questionGrid');
+            grid.innerHTML = '';
+
+            QUESTIONS.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                const answered = isQuestionAnswered(q.no);
+                const isActive = idx === currentQuestionIndex;
+
+                let baseClass = "h-9 rounded-lg text-xs font-bold transition flex items-center justify-center ";
+                if (answered) {
+                    baseClass += "bg-emerald-600 text-white ";
+                } else {
+                    baseClass += "bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 ";
+                }
+                if (isActive) {
+                    baseClass += "ring-2 ring-amber-500 ring-offset-1 ";
+                }
+
+                btn.className = baseClass;
+                btn.textContent = q.no;
+                btn.onclick = () => renderQuestion(idx);
+                grid.appendChild(btn);
+            });
+
+            updateAnsweredCounter();
+        }
+
+        window.renderQuestion = function(index) {
+            currentQuestionIndex = index;
+            const q = QUESTIONS[index];
+
+            document.getElementById('questionNumberBadge').textContent = `Soal No. ${q.no}`;
+
+            const typeNames = {
+                pg: "Pilihan Ganda",
+                pgk: "Pilihan Ganda Kompleks (Pilih 3)",
+                bs: "Benar atau Salah",
+                match: "Menjodohkan",
+                essay: "Soal Uraian Singkat"
+            };
+            document.getElementById('questionTypeBadge').textContent = typeNames[q.type];
+
+            // Render Bacaan
+            const readingBox = document.getElementById('readingBox');
+            const readingData = q.readingObj;
+            if (readingData) {
+                readingBox.classList.remove('hidden');
+                document.getElementById('readingTitle').textContent = readingData.title;
+                document.getElementById('readingContent').innerHTML = readingData.paragraphs.map(p => `<p>${p}</p>`).join('');
+            } else {
+                readingBox.classList.add('hidden');
+            }
+
+            // Render Pertanyaan & Petunjuk
+            document.getElementById('questionPrompt').textContent = q.prompt;
+            const instEl = document.getElementById('questionInstruction');
+            if (q.type === 'pg') instEl.textContent = "Pilihlah satu jawaban yang paling tepat.";
+            else if (q.type === 'pgk') instEl.textContent = "Pilihlah tepat 3 jawaban yang paling benar dari 5 pernyataan berikut.";
+            else if (q.type === 'bs') instEl.textContent = "Tentukan apakah pernyataan di atas Benar atau Salah.";
+            else if (q.type === 'match') instEl.textContent = "Pilih pasangan jawaban yang paling sesuai dengan pernyataan di atas.";
+            else if (q.type === 'essay') instEl.textContent = "Tuliskan jawaban uraian Anda dengan singkat dan jelas pada kotak di bawah ini.";
+
+            // Render Pilihan Jawaban
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            if (q.type === 'pg' || q.type === 'match') {
+                Object.entries(q.options).forEach(([key, val]) => {
+                    const selected = studentAnswers[q.no] === key;
+                    const label = document.createElement('label');
+                    label.className = `flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${selected ? 'bg-emerald-50 border-emerald-600 ring-1 ring-emerald-600' : 'bg-white border-slate-200 hover:bg-slate-50'}`;
+                    label.innerHTML = `
+                        <input type="radio" name="q_${q.no}" value="${key}" ${selected ? 'checked' : ''} class="mt-1 accent-emerald-600 w-4 h-4">
+                        <span class="font-bold text-sm ${selected ? 'text-emerald-800' : 'text-slate-700'}">${key}.</span>
+                        <span class="text-sm ${selected ? 'text-emerald-950 font-medium' : 'text-slate-700'} leading-snug">${val}</span>
+                    `;
+                    label.onclick = () => {
+                        studentAnswers[q.no] = key;
+                        renderQuestion(index);
+                        renderQuestionGrid();
+                    };
+                    container.appendChild(label);
+                });
+            } else if (q.type === 'pgk') {
+                const currentArr = Array.isArray(studentAnswers[q.no]) ? studentAnswers[q.no] : [];
+                Object.entries(q.options).forEach(([key, val]) => {
+                    const checked = currentArr.includes(key);
+                    const label = document.createElement('label');
+                    label.className = `flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${checked ? 'bg-emerald-50 border-emerald-600 ring-1 ring-emerald-600' : 'bg-white border-slate-200 hover:bg-slate-50'}`;
+                    label.innerHTML = `
+                        <input type="checkbox" value="${key}" ${checked ? 'checked' : ''} class="mt-1 accent-emerald-600 w-4 h-4 rounded">
+                        <span class="font-bold text-sm ${checked ? 'text-emerald-800' : 'text-slate-700'}">${key}.</span>
+                        <span class="text-sm ${checked ? 'text-emerald-950 font-medium' : 'text-slate-700'} leading-snug">${val}</span>
+                    `;
+                    label.onclick = (e) => {
+                        e.preventDefault();
+                        let updated = [...currentArr];
+                        if (updated.includes(key)) {
+                            updated = updated.filter(item => item !== key);
+                        } else {
+                            if (updated.length >= 3) {
+                                showModal("Maksimal 3 Pilihan", "Untuk Soal Pilihan Ganda Kompleks, Anda hanya diperbolehkan memilih maksimal <strong>3 jawaban</strong>.", "info");
+                                return;
+                            }
+                            updated.push(key);
+                        }
+                        studentAnswers[q.no] = updated.sort();
+                        renderQuestion(index);
+                        renderQuestionGrid();
+                    };
+                    container.appendChild(label);
+                });
+            } else if (q.type === 'bs') {
+                ['Benar', 'Salah'].forEach((opt) => {
+                    const selected = studentAnswers[q.no] === opt;
+                    const label = document.createElement('label');
+                    label.className = `flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition ${selected ? 'bg-emerald-50 border-emerald-600 ring-1 ring-emerald-600' : 'bg-white border-slate-200 hover:bg-slate-50'}`;
+                    label.innerHTML = `
+                        <input type="radio" name="q_${q.no}" value="${opt}" ${selected ? 'checked' : ''} class="accent-emerald-600 w-4 h-4">
+                        <span class="font-bold text-sm ${selected ? 'text-emerald-900' : 'text-slate-700'}">${opt}</span>
+                    `;
+                    label.onclick = () => {
+                        studentAnswers[q.no] = opt;
+                        renderQuestion(index);
+                        renderQuestionGrid();
+                    };
+                    container.appendChild(label);
+                });
+            } else if (q.type === 'essay') {
+                const textarea = document.createElement('textarea');
+                textarea.rows = 5;
+                textarea.placeholder = "Ketik jawaban uraian singkat Anda di sini...";
+                textarea.className = "w-full p-4 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm leading-relaxed";
+                textarea.value = studentAnswers[q.no] || "";
+                textarea.oninput = (e) => {
+                    studentAnswers[q.no] = e.target.value;
+                    renderQuestionGrid();
+                };
+                container.appendChild(textarea);
+            }
+
+            // Atur visibilitas tombol Navigasi & Tombol Kirim di Nomor Terakhir (No. 35)
+            document.getElementById('btnPrev').disabled = index === 0;
+            const btnNext = document.getElementById('btnNext');
+            const btnSubmit = document.getElementById('btnSubmitExam');
+
+            if (index === QUESTIONS.length - 1) {
+                btnNext.classList.add('hidden');
+                btnSubmit.classList.remove('hidden');
+                btnSubmit.classList.add('flex');
+            } else {
+                btnNext.classList.remove('hidden');
+                btnSubmit.classList.add('hidden');
+                btnSubmit.classList.remove('flex');
+            }
+
+            renderQuestionGrid();
+        };
+
+        window.prevQuestion = function() {
+            if (currentQuestionIndex > 0) renderQuestion(currentQuestionIndex - 1);
+        };
+
+        window.nextQuestion = function() {
+            if (currentQuestionIndex < QUESTIONS.length - 1) renderQuestion(currentQuestionIndex + 1);
+        };
+
+        // ==========================================
+        // 11. PENILAIAN OTOMATIS & SUBMIT UJIAN
+        // ==========================================
+        function calculateObjectiveScore() {
+            let correctPoints = 0;
+            const totalObjectiveQuestions = 30; // Nomor 1 - 30
+
+            QUESTIONS.slice(0, 30).forEach(q => {
+                const userAns = studentAnswers[q.no];
+                if (!userAns) return;
+
+                if (q.type === 'pg' || q.type === 'bs' || q.type === 'match') {
+                    if (userAns === q.answer) correctPoints += 1;
+                } else if (q.type === 'pgk') {
+                    if (Array.isArray(userAns)) {
+                        const matches = userAns.filter(x => q.answer.includes(x)).length;
+                        const wrong = userAns.filter(x => !q.answer.includes(x)).length;
+                        if (wrong === 0 && matches === 3) correctPoints += 1;
+                        else if (matches > 0) correctPoints += Math.max(0, (matches - wrong) / 3);
+                    }
+                }
+            });
+
+            const score = Math.round((correctPoints / totalObjectiveQuestions) * 100);
+            return {
+                correct: Number(correctPoints.toFixed(1)),
+                score: score
+            };
+        }
+
+        window.confirmSubmitExam = function() {
+            let unanswered = 0;
+            QUESTIONS.forEach(q => {
+                if (!isQuestionAnswered(q.no)) unanswered++;
+            });
+
+            const warningMsg = unanswered > 0
+                ? `Masih ada <strong>${unanswered} soal</strong> yang belum dijawab. Apakah Anda yakin ingin mengirim jawaban sekarang?`
+                : `Semua soal telah dijawab. Apakah Anda yakin ingin menyelesaikan ujian dan mengirim jawaban?`;
+
+            showModal("Konfirmasi Kirim Jawaban", warningMsg, "info", () => {
+                submitExamFinal(false);
+            }, true);
+        };
+
+        async function submitExamFinal(isTimeOut = false) {
+            isExamActive = false;
+            clearInterval(timerInterval);
+
+            if (document.fullscreenElement) {
+                try { await document.exitFullscreen(); } catch (_) {}
+            }
+
+            const scoreObj = calculateObjectiveScore();
+
+            if (currentStudentDocId) {
+                await saveStudentRecord(currentStudentDocId, {
+                    status: isTimeOut ? 'Selesai (Waktu Habis)' : 'Selesai',
+                    answers: studentAnswers,
+                    objectiveScore: scoreObj.score,
+                    correctCount: scoreObj.correct,
+                    finishedAt: new Date().toISOString()
+                });
+            }
+
+            // Tampilkan layar selesai (Siswa TIDAK melihat benar/salah atau kunci jawaban)
+            document.getElementById('examSection').classList.add('hidden');
+            document.getElementById('examHeaderInfo').classList.add('hidden');
+            document.getElementById('examHeaderInfo').classList.remove('flex');
+
+            document.getElementById('finishName').textContent = currentStudentProfile?.nama || '-';
+            document.getElementById('finishClass').textContent = `${currentStudentProfile?.kelas || '-'} / Absen ${currentStudentProfile?.absen || '-'}`;
+            document.getElementById('studentFinishSection').classList.remove('hidden');
+        }
+
+        window.returnToLogin = function() {
+            document.getElementById('studentFinishSection').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('formSiswa').reset();
+            currentStudentDocId = null;
+            currentStudentProfile = null;
+        };
+
+        // ==========================================
+        // 12. PANEL ADMIN / GURU
+        // ==========================================
+        window.handleAdminLogin = function(e) {
+            e.preventDefault();
+            const pass = document.getElementById('inputAdminPass').value;
+
+            if (pass === 'sminusa123') {
+                document.getElementById('inputAdminPass').value = '';
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('adminSection').classList.remove('hidden');
+                document.getElementById('adminHeaderInfo').classList.remove('hidden');
+                subscribeAdminStudents();
+            } else {
+                showModal("Password Salah", "Password Admin yang Anda masukkan tidak sesuai.", "danger");
+            }
+        };
+
+        window.logoutAdmin = function() {
+            if (unsubscribeStudents) {
+                unsubscribeStudents();
+                unsubscribeStudents = null;
+            }
+            document.getElementById('adminSection').classList.add('hidden');
+            document.getElementById('adminHeaderInfo').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+        };
+
+        function subscribeAdminStudents() {
+            if (db && currentUser) {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'ujian_students_kls8');
+                unsubscribeStudents = onSnapshot(colRef, (snapshot) => {
+                    allStudentsData = [];
+                    snapshot.forEach(docSnap => {
+                        allStudentsData.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    renderAdminTable();
+                }, (error) => {
+                    console.error("Error membaca data siswa:", error);
+                });
+            } else {
+                allStudentsData = Object.values(memoryFallbackDB);
+                renderAdminTable();
+            }
+        }
+
+        window.renderAdminTable = function() {
+            const keyword = (document.getElementById('adminSearchInput')?.value || '').toLowerCase();
+            const tbody = document.getElementById('adminTableBody');
+
+            const filtered = allStudentsData.filter(s =>
+                (s.nama || '').toLowerCase().includes(keyword) ||
+                (s.kelas || '').toLowerCase().includes(keyword)
+            ).sort((a, b) => (b.lastLogin || '').localeCompare(a.lastLogin || ''));
+
+            // Update Statistik
+            document.getElementById('statTotalStudents').textContent = allStudentsData.length;
+            document.getElementById('statCompleted').textContent = allStudentsData.filter(s => (s.status || '').startsWith('Selesai')).length;
+            document.getElementById('statLocked').textContent = allStudentsData.filter(s => (s.attempts || 0) >= 2).length;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Belum ada data siswa yang mengerjakan ujian.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(s => {
+                const isLocked = (s.attempts || 0) >= 2;
+                const statusBadge = (s.status || '').startsWith('Selesai')
+                    ? `<span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">${s.status}</span>`
+                    : (s.status || '').includes('Terputus')
+                        ? `<span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-100 text-rose-800">${s.status}</span>`
+                        : `<span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">${s.status || 'Aktif'}</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3.5 px-4 font-bold text-slate-800">${s.nama}</td>
+                        <td class="py-3.5 px-4 text-slate-600 text-xs">${s.kelas} • Absen ${s.absen}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-bold ${isLocked ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}">
+                                ${s.attempts || 0} / 2 Kali
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4">${statusBadge}</td>
+                        <td class="py-3.5 px-4 font-extrabold text-emerald-700">${s.objectiveScore ?? 0} <span class="text-[11px] font-normal text-slate-400">(${s.correctCount ?? 0}/30)</span></td>
+                        <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                            <button onclick="viewStudentDetail('${s.id}')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg transition">
+                                Detail Jawaban
+                            </button>
+                            <button onclick="unlockStudentAccess('${s.id}', '${s.nama.replace(/'/g, "\\'")}')" class="px-3 py-1.5 ${isLocked ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-200 hover:bg-slate-300 text-slate-700'} text-xs font-semibold rounded-lg transition">
+                                ${isLocked ? 'Buka Akses' : 'Reset Percobaan'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        window.unlockStudentAccess = function(docId, studentName) {
+            showModal(
+                "Buka Akses Ujian Siswa",
+                `Apakah Anda yakin ingin mereset jumlah percobaan untuk siswa <strong>${studentName}</strong> menjadi 0 agar dapat mengerjakan ujian kembali?`,
+                "info",
+                async () => {
+                    await saveStudentRecord(docId, {
+                        attempts: 0,
+                        status: 'Akses Dibuka Admin'
+                    });
+                    if (!db) renderAdminTable();
+                },
+                true
+            );
+        };
+
+        window.viewStudentDetail = function(docId) {
+            const student = allStudentsData.find(s => s.id === docId);
+            if (!student) return;
+
+            document.getElementById('detailModalTitle').textContent = `Lembar Jawaban: ${student.nama}`;
+            document.getElementById('detailModalSubtitle').textContent = `Kelas ${student.kelas} • Absen ${student.absen} | Skor Objektif (No. 1-30): ${student.objectiveScore ?? 0}`;
+
+            const ansMap = student.answers || {};
+            const htmlList = QUESTIONS.map(q => {
+                const userAns = ansMap[q.no];
+                let displayUserAns = "-";
+                let displayKey = "";
+                let statusHtml = "";
+
+                if (q.type === 'essay') {
+                    displayUserAns = userAns ? userAns.replace(/\n/g, '<br>') : '<em class="text-slate-400">Tidak dijawab</em>';
+                    displayKey = q.answerKeyText.replace(/\n/g, '<br>');
+                    statusHtml = `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[11px] font-bold">Koreksi Manual Guru</span>`;
+                } else {
+                    displayUserAns = Array.isArray(userAns) ? (userAns.length ? userAns.join(', ') : '-') : (userAns || '-');
+                    displayKey = Array.isArray(q.answer) ? q.answer.join(', ') : q.answer;
+
+                    const isCorrect = Array.isArray(q.answer)
+                        ? (Array.isArray(userAns) && JSON.stringify([...userAns].sort()) === JSON.stringify([...q.answer].sort()))
+                        : (userAns === q.answer);
+
+                    statusHtml = isCorrect
+                        ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">Benar</span>`
+                        : `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[11px] font-bold">Salah / Kosong</span>`;
+                }
+
+                return `
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-800 text-xs">Nomor ${q.no} (${q.type.toUpperCase()})</span>
+                            ${statusHtml}
+                        </div>
+                        <p class="text-xs text-slate-600">${q.prompt}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
+                            <div class="bg-slate-50 p-2.5 rounded-lg">
+                                <span class="block text-[10px] font-bold uppercase text-slate-400">Jawaban Siswa:</span>
+                                <span class="font-semibold text-slate-800">${displayUserAns}</span>
+                            </div>
+                            <div class="bg-emerald-50/70 p-2.5 rounded-lg">
+                                <span class="block text-[10px] font-bold uppercase text-emerald-600">Kunci Jawaban:</span>
+                                <span class="font-semibold text-emerald-900">${displayKey}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('detailModalContent').innerHTML = htmlList;
+            const modal = document.getElementById('adminDetailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.openAnswerKeyModal = function() {
+            document.getElementById('detailModalTitle').textContent = "Master Kunci Jawaban ASAS 1 Seni Budaya";
+            document.getElementById('detailModalSubtitle').textContent = "Kelas VIII • SMP NU-1 Gresik (Soal No. 1 – 35)";
+
+            const htmlList = QUESTIONS.map(q => {
+                const keyText = q.type === 'essay'
+                    ? q.answerKeyText.replace(/\n/g, '<br>')
+                    : (Array.isArray(q.answer) ? q.answer.join(', ') : q.answer);
+
+                return `
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-emerald-700 text-xs">Soal No. ${q.no}</span>
+                            <span class="text-[11px] font-semibold text-slate-400 uppercase">${q.type}</span>
+                        </div>
+                        <p class="text-xs text-slate-700 font-medium">${q.prompt}</p>
+                        <div class="bg-emerald-50 p-2.5 rounded-lg text-xs text-emerald-900 font-semibold mt-1">
+                            Kunci Jawaban: <div class="mt-0.5 font-normal">${keyText}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('detailModalContent').innerHTML = htmlList;
+            const modal = document.getElementById('adminDetailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeAdminDetailModal = function() {
+            const modal = document.getElementById('adminDetailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+    </script>
+</body>
+</html>
